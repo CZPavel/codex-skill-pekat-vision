@@ -97,7 +97,7 @@ def test_ptool_403_roundtrip_keeps_the_later_accepted_target_guard():
     assert "import → run → export → remove → reimport → run" in module
     assert "orphan direct-import probe did not establish a universal import contract" in compact(module)
     assert '`"visibility": ""`' in module
-    assert schema["properties"]["target_version"]["enum"] == ["3.19.3", "4.0.1", "4.0.3"]
+    assert schema["properties"]["target_version"]["enum"] == ["3.19.3", "4.0.1", "4.0.3", "4.0.4", "4.2.0"]
     assert "narrow accepted target scope" in module
     assert "no generic module writer" in module
 

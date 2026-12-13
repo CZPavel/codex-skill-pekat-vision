@@ -8,6 +8,8 @@
 | 3.19.3 | `.pmodule` | Form exports use `main(context, form)`; no-Form `main(context)` is safe, while a fresh UI record also stored two args with empty Form | JSON/export static evidence; exact runtime/round-trip open |
 | 4.0.x | `.ptool` known targets `4.0.1`/`4.0.3` | `main(context)` without Form or `main(context, form)` with Form | one common Form serializer; runtime/UI evidence anchors on 4.0.1 and 4.0.3 |
 
+For 4.0.4 and test prerelease 4.2.0 the generator retains the requested version and uses the existing 4.0.3 rules with Form and 4.0.1 rules without Form. Verify import and evaluation in an isolated target project. The generator only creates files.
+
 The 4.0.3 generator target remains intentionally form-bearing because that is its accepted public subset, not because a second PEKAT Form schema is inferred. Root `version` remains the requested known target version.
 
 A module/tool export is one Code step, not a project and not a sandbox. Never rename `.pmodule` to `.ptool` or only edit the root version.
@@ -102,7 +104,7 @@ Changing the local runtime dict is not a UI persistence API.
 python scripts/generate_code_module.py spec.json --output threshold
 ```
 
-The generator derives the extension, validates JSON types, unique Form keys/IDs, Form values, and Python AST/entrypoint. Its known 4.0.x targets are 4.0.1 and 4.0.3 and both use one serializer: native string `visibility: ""`, tolerant number/select normalization and explicit supplied `formValues`. The 4.0.3 target requires a Form and exact `main(context, form)` as its narrow accepted target scope. It is no generic module writer. The helper writes UTF-8 JSON and never opens PEKAT.
+The generator derives the extension, validates JSON types, unique Form keys/IDs, Form values, and Python AST/entrypoint. The 4.0.1 and 4.0.3 targets and the 4.0.4 and 4.2.0 compatibility candidates share one serializer: native string `visibility: ""`, tolerant number/select normalization and explicit supplied `formValues`. The 4.0.3 target requires a Form and exact `main(context, form)` as its narrow accepted target scope. It is no generic module writer. The helper writes UTF-8 JSON and never opens PEKAT.
 
 ## Acceptance sequence
 

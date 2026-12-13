@@ -30,13 +30,34 @@
     },
     {
       "if": {
-        "properties": {
-          "target_version": {
-            "const": "4.0.3"
+        "anyOf": [
+          {
+            "properties": {
+              "target_version": {
+                "const": "4.0.3"
+              }
+            },
+            "required": [
+              "target_version"
+            ]
+          },
+          {
+            "properties": {
+              "target_version": {
+                "enum": [
+                  "4.0.4",
+                  "4.2.0"
+                ]
+              },
+              "form": {
+                "minItems": 1
+              }
+            },
+            "required": [
+              "target_version",
+              "form"
+            ]
           }
-        },
-        "required": [
-          "target_version"
         ]
       },
       "then": {
@@ -168,7 +189,9 @@
       "enum": [
         "3.19.3",
         "4.0.1",
-        "4.0.3"
+        "4.0.3",
+        "4.0.4",
+        "4.2.0"
       ]
     }
   },
