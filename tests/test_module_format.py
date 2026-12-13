@@ -125,3 +125,34 @@ def test_401_distributed_fixture_has_native_form_types_and_valid_source():
     assert isinstance(number_item["min"], str) and isinstance(number_item["max"], str)
     assert isinstance(select_item["options"], str)
     assert set(module["formValues"]) <= set(keys)
+
+
+@pytest.mark.parametrize("version", ["4.0.4", "4.2.0"])
+@pytest.mark.parametrize("with_form", [False, True])
+def test_compatibility_candidates_keep_target(version, with_form, tmp_path):
+    schema_path = Path(__file__).resolve().parents[1] / ".github" / "skills" / "pekat-vision" / "references" / "module_spec.schema.json"
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    value = {"target_version": version, "label": "Candidate", "source_code": "def main(context):\n    pass\n"}
+    if with_form:
+        value.update(source_code=SOURCE, form_values={"threshold": 42}, form=[{
+            "type": "number", "formKey": "threshold", "label": "Threshold",
+            "defaultValue": 7, "min": 0, "max": 100, "visibility": "",
+        }])
+    validate_schema(value, schema)
+    spec = ModuleSpec.from_mapping(value)
+    assert spec.template_version == ("4.0.3" if with_form else "4.0.1")
+    path = spec.write(tmp_path / "candidate")
+    assert path.suffix == ".ptool"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    assert payload["version"] == version
+    assert payload["module"]["formValues"] == ({"threshold": 42} if with_form else {})
+    if with_form:
+        del value["form"][0]["min"]
+        with pytest.raises(ModuleSpecError):
+            ModuleSpec.from_mapping(value)
+        with pytest.raises(ValidationError):
+            validate_schema(value, schema)
+    else:
+        value["source_code"] = SOURCE
+        with pytest.raises(ModuleSpecError, match="without Form"):
+            ModuleSpec.from_mapping(value)

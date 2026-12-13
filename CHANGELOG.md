@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased - 2026-12-13
+
+- Generate offline Code files for 4.0.4 and the 4.2.0 test prerelease with the requested version and the existing Form and no-Form rules. Keep the 4.0.3 scope and reject unknown versions.
+
 ## Unreleased - 2026-11-09
 
 - Linked the public PEKAT Assistant plugin as an advisory route while retaining this repository as the canonical standalone offline tool and reference source.

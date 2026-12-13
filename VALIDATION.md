@@ -1,5 +1,9 @@
 # Validation record
 
+## Offline compatibility checks - 2026-12-13
+
+Generator and schema tests cover 4.0.4 and 4.2.0 with and without Form, numeric bounds, target preservation and rejection of unknown versions. Runtime acceptance requires a separate isolated import and evaluation on the target build.
+
 ## Unreleased public plugin routing - 2026-11-09
 
 Documentation/routing only; the existing standalone scripts and exact-version

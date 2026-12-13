@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
@@ -15,6 +16,7 @@ from typing import Any
 
 SUPPORTED_VERSIONS = {"3.19.3": ".pmodule", "4.0.1": ".ptool", "4.0.3": ".ptool"}
 FOUR_ZERO_TARGETS = {"4.0.1", "4.0.3"}
+COMPATIBILITY_TARGETS = {"4.0.4", "4.2.0"}
 FORM_TYPES = {"text", "number", "checkbox", "select"}
 _id_lock = threading.Lock()
 _last_id = 0
@@ -216,19 +218,26 @@ class ModuleSpec:
         spec.validate()
         return spec
 
+    @property
+    def template_version(self) -> str:
+        if self.target_version in SUPPORTED_VERSIONS:
+            return self.target_version
+        if self.target_version in COMPATIBILITY_TARGETS:
+            return "4.0.3" if self.form else "4.0.1"
+        raise ModuleSpecError(f"unsupported PEKAT version: {self.target_version}")
+
     def validate(self) -> None:
-        if self.target_version not in SUPPORTED_VERSIONS:
-            raise ModuleSpecError(f"unsupported PEKAT version: {self.target_version}")
+        template = self.template_version
         if self.module_id is not None and (not isinstance(self.module_id, int) or isinstance(self.module_id, bool)):
             raise ModuleSpecError("module_id must be an integer")
         keys = [item.formKey for item in self.form]
         if len(keys) != len(set(keys)):
             raise ModuleSpecError("formKey values must be unique")
-        if self.target_version in FOUR_ZERO_TARGETS and any(item.visibility != "" for item in self.form):
+        if template in FOUR_ZERO_TARGETS and any(item.visibility != "" for item in self.form):
             raise ModuleSpecError(
                 "PEKAT 4.0.x unconditional form.visibility must be the native-compatible empty string"
             )
-        if self.target_version == "4.0.3":
+        if template == "4.0.3":
             if not self.form:
                 raise ModuleSpecError("PEKAT 4.0.3 generator supports only the accepted form-bearing CODE subset")
             if any(item.visibility != "" for item in self.form):
@@ -260,7 +269,7 @@ class ModuleSpec:
         if self.form:
             if args != ["context", "form"]:
                 raise ModuleSpecError("modules with Form Editor items must use main(context, form)")
-        elif self.target_version == "4.0.1":
+        elif template == "4.0.1":
             if args != ["context"]:
                 raise ModuleSpecError("PEKAT 4.0.1 modules without Form must use main(context)")
         elif args not in (["context"], ["context", "form"]):
@@ -270,7 +279,7 @@ class ModuleSpec:
 
     @property
     def extension(self) -> str:
-        return SUPPORTED_VERSIONS[self.target_version]
+        return SUPPORTED_VERSIONS[self.template_version]
 
     def build_payload(self, *, epoch_ms: int | None = None) -> dict[str, Any]:
         base_id = unique_epoch_ms() if epoch_ms is None else epoch_ms
@@ -315,6 +324,9 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True, help="Output path; extension is derived from version")
     args = parser.parse_args()
     spec = ModuleSpec.from_mapping(json.loads(args.spec.read_text(encoding="utf-8-sig")))
+    if spec.template_version != spec.target_version:
+        print(f"Compatibility candidate for {spec.target_version} using {spec.template_version} rules. "
+              "Verify the file in an isolated target project.", file=sys.stderr)
     print(spec.write(args.output))
     return 0
 
